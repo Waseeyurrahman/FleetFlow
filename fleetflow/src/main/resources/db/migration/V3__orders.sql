@@ -1,0 +1,23 @@
+CREATE TABLE orders (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_id BIGINT NOT NULL REFERENCES actors(id),
+    restaurant_id BIGINT NOT NULL REFERENCES actors(id),
+    rider_id BIGINT REFERENCES actors(id),
+    request_key VARCHAR(128) NOT NULL,
+    total BIGINT NOT NULL CHECK (total > 0),
+    paid BOOLEAN NOT NULL DEFAULT FALSE,
+    status VARCHAR(16) NOT NULL CHECK (status IN
+        ('PLACED','ACCEPTED','READY','PICKED_UP','DELIVERED','CANCELLED')),
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (customer_id, request_key),
+    CHECK (paid OR status IN ('PLACED','CANCELLED')),
+    CHECK (rider_id IS NOT NULL OR status NOT IN ('PICKED_UP','DELIVERED'))
+);
+CREATE TABLE order_history (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_id BIGINT NOT NULL REFERENCES orders(id),
+    actor_id BIGINT NOT NULL REFERENCES actors(id),
+    status VARCHAR(16) NOT NULL,
+    changed_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (order_id,status)
+);
