@@ -51,6 +51,10 @@ public class SecurityConfiguration {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/docs", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health",
                     "/api/eval/actors", "/api/auth/register", "/api/auth/login", "/error").permitAll()
+                    .requestMatchers(
+                            org.springframework.http.HttpMethod.POST,
+                            "/api/payments/webhook"
+                    ).permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/riders/{id}/**").access((auth,ctx) ->
                     new org.springframework.security.authorization.AuthorizationDecision(

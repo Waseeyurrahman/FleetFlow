@@ -27,6 +27,7 @@ services:
       RABBIT_HOST: rabbit
       REDIS_HOST: redis
       JWT_SECRET: ${JWT_SECRET:?configure .env}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       EVAL_ENABLED: ${EVAL_ENABLED:-false}
