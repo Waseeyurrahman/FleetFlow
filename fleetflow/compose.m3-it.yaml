@@ -1,0 +1,35 @@
+services:
+  m3db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fleetflow
+      POSTGRES_PASSWORD: isolated-test-only
+      POSTGRES_DB: fleetflow_it
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fleetflow", "-d", "fleetflow_it"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  m3redis:
+    image: redis:7-alpine
+    tmpfs: [/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  verify:
+    image: maven:3.9-eclipse-temurin-21
+    working_dir: /app
+    volumes:
+      - ./pom.xml:/app/pom.xml:ro
+      - ./src:/app/src:ro
+    depends_on:
+      m3db:
+        condition: service_healthy
+      m3redis:
+        condition: service_healthy
+    environment:
+      FLEETFLOW_M3_IT: "true"
+    command: ["mvn", "-B", "-ntp", "-Dtest=RiderPipelineIT", "test"]
